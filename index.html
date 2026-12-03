@@ -35,32 +35,41 @@
     <!-- LA LÍNEA -->
     <section data-panel="linea" class="activo">
       <h2>La Línea</h2>
-      <p class="intro">Cada tramo es un trozo de frontera entre casas y vegetación. El color sale del <strong>índice InLine</strong> (0–100).</p>
+      <p class="intro">Cada mancha es vegetación a menos de 100 m de casas en Zuera: la franja que habría que tener limpia. El color sale del <strong>índice InLine</strong> (0–100).</p>
       <div class="leyenda">
-        <span><i style="background:var(--verde)"></i>bajo &lt;40</span>
-        <span><i style="background:var(--amarillo)"></i>medio 40–64</span>
+        <span><i style="background:var(--verde)"></i>bajo &lt;52</span>
+        <span><i style="background:var(--amarillo)"></i>medio 52–64</span>
         <span><i style="background:var(--rojo)"></i>alto ≥65</span>
       </div>
       <div class="cifras" id="cifrasLinea"></div>
       <div id="fichaTramo" class="ficha vacia">Toca un tramo en el mapa para ver de dónde sale su nota.</div>
       <details class="formula">
         <summary>¿Cómo se calcula?</summary>
-        <p>índice = 40% susceptibilidad (IGEAR) + 30% tipo de vegetación (SIOSE) + 20% incendios previos (IGN) + 10% avisos abiertos de vecinos.</p>
+        <p>índice = 40% tipo de vegetación + 20% hectáreas de franja + 15% tipo de edificación (todo SIOSE 2014) + 15% susceptibilidad por viento (IGEAR) + 10% avisos abiertos de vecinos.</p>
+        <p>La franja se calcula pasando SIOSE a una rejilla de 20 m: vegetación (pinar, matorral, pasto, ribera…) a menos de 100 m de casco, urbanización, industria o huerta.</p>
       </details>
     </section>
 
     <!-- LA MEMORIA -->
     <section data-panel="memoria">
       <h2>La Memoria</h2>
-      <p class="intro">Lo que ya se ha quemado. Mueve el año o dale al play.</p>
+      <p class="intro">Lo que ya ha ardido. Mueve el año o dale al play.</p>
+      <div class="selector">
+        <button class="btn activo" data-serie="zuera">Zuera</button>
+        <button class="btn" data-serie="aragon">Aragón</button>
+      </div>
       <div class="control-anio">
         <button id="btnPlay" class="btn">▶</button>
-        <input type="range" id="sliderAnio" min="2001" max="2021" value="2021">
-        <span id="txtAnio" class="anio">2021</span>
+        <input type="range" id="sliderAnio" min="1995" max="2025" value="2008">
+        <span id="txtAnio" class="anio">2008</span>
       </div>
       <p id="resumenAnio" class="resumen"></p>
       <div id="grafica" class="grafica"></div>
       <p class="fuente" id="fuenteStats"></p>
+      <h3>2001–2021 por provincias</h3>
+      <div id="provincias" class="provincias"></div>
+      <p class="fuente" id="fuenteIGN"></p>
+      <p class="fuente">En el mapa, en marrón: zonas "temporalmente desarbolado por incendios" de SIOSE 2014.</p>
     </section>
 
     <!-- LA GUARDIA -->

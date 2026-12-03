@@ -5,12 +5,15 @@ const C = window.ZGZ_CONFIG;
 const sb = (C.supabaseUrl && C.supabaseKey) ? supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
 
 // pesos de cada tipo de vegetación (0 = no arde casi, 1 = arde mucho)
-const PESO_VEG = { pinar: 1, mixto: 0.85, matorral: 0.8, cultivo_secano: 0.45, ribera: 0.2 };
-const NOMBRE_VEG = { pinar: "Pinar", mixto: "Bosque mixto", matorral: "Matorral", cultivo_secano: "Cultivo de secano", ribera: "Ribera" };
+const PESO_VEG = { pinar: 1, mixto: 0.85, matorral: 0.8, mixto_veg: 0.7, frondosas: 0.6, quemado: 0.55, pastizal: 0.5 };
+const NOMBRE_VEG = { pinar: "Pinar", mixto: "Bosque mixto", matorral: "Matorral", mixto_veg: "Matorral y pasto", frondosas: "Arbolado de ribera", quemado: "Zona quemada", pastizal: "Pastizal" };
+// cuánto se expone según lo que hay construido al lado
+const PESO_EDIF = { urbanizacion: 1, casco: 0.8, huerta: 0.7, equipamiento: 0.6, industrial: 0.5 };
+const NOMBRE_EDIF = { urbanizacion: "Urbanización", casco: "Casco urbano", huerta: "Casas de huerta", equipamiento: "Equipamientos", industrial: "Industrial" };
 const NOMBRE_TIPO = { maleza: "Maleza", vertedero: "Vertedero", acceso: "Acceso cortado", otro: "Otro" };
 
 let tramos = [];        // features de linea.geojson
-let incendios = [];     // features de incendios.geojson
+let quemado = [];       // zonas quemadas SIOSE (quemado.geojson)
 let stats = null;       // estadisticas.json
 let avisos = [];        // filas de la tabla avisos
 let sitioElegido = null;
@@ -27,7 +30,7 @@ function toast(msg) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => t.hidden = true, 4000);
 }
-function colorIndice(v) { return v >= 65 ? "#c8371d" : v >= 40 ? "#d99a00" : "#4f7a3a"; }
+function colorIndice(v) { return v >= 65 ? "#c8371d" : v >= 52 ? "#d99a00" : "#4f7a3a"; }
 
 // ---------- mapa ----------
 const mapa = L.map("mapa").setView(C.centro, C.zoom);
@@ -45,8 +48,9 @@ const extras = {};
 });
 
 const capaIncendios = L.layerGroup().addTo(mapa);
+const estiloTramo = f => { const c = colorIndice(indice(f)); return { color: c, fillColor: c, weight: 1, fillOpacity: 0.8 }; };
 const capaLinea = L.geoJSON(null, {
-  style: f => ({ color: colorIndice(indice(f)), weight: 8, opacity: 0.9, lineCap: "round" }),
+  style: estiloTramo,
   onEachFeature: (f, l) => l.on("click", () => verTramo(f, l))
 }).addTo(mapa);
 const capaAvisos = L.layerGroup().addTo(mapa);
@@ -54,7 +58,7 @@ let marcaSitio = null;
 
 L.control.layers(
   { "Mapa": base, "Ortofoto PNOA": orto },
-  Object.assign({ "La Línea": capaLinea, "Incendios": capaIncendios, "Avisos": capaAvisos }, extras)
+  Object.assign({ "La Línea": capaLinea, "Zonas quemadas (SIOSE)": capaIncendios, "Avisos": capaAvisos }, extras)
 ).addTo(mapa);
 
 // ---------- índice InLine ----------
@@ -64,99 +68,132 @@ function avisosAbiertosDe(id) {
 function partes(f) {
   const p = f.properties;
   return {
-    susc: (p.susceptibilidad - 1) / 4,
-    veg: PESO_VEG[p.vegetacion] ?? 0.5,
-    hist: Math.min(p.incendios_previos / 3, 1),
+    veg: PESO_VEG[p.vegetacion] ?? 0.6,
+    franja: Math.min(p.franja_ha / 5, 1),
+    edif: PESO_EDIF[p.edificado] ?? 0.7,
+    viento: (p.susceptibilidad - 1) / 4,
     vec: Math.min(avisosAbiertosDe(p.id) / 3, 1)
   };
 }
+// índice = 40% vegetación + 20% ha de franja + 15% edificación (SIOSE) + 15% viento (IGEAR) + 10% avisos
 function indice(f) {
   const x = partes(f);
-  return Math.round(100 * (0.4 * x.susc + 0.3 * x.veg + 0.2 * x.hist + 0.1 * x.vec));
+  return Math.round(100 * (0.4 * x.veg + 0.2 * x.franja + 0.15 * x.edif + 0.15 * x.viento + 0.1 * x.vec));
+}
+
+// vale para líneas y polígonos: saca todos los vértices
+function vertices(g) {
+  const out = [];
+  (function rec(c) { if (typeof c[0] === "number") out.push(c); else c.forEach(rec); })(g.coordinates);
+  return out;
 }
 
 // tramo más cercano a un punto (por vértices, suficiente a esta escala)
 function tramoCercano(latlng) {
   let mejor = null, dmin = Infinity;
   tramos.forEach(f => {
-    const g = f.geometry;
-    const lineas = g.type === "MultiLineString" ? g.coordinates : [g.coordinates];
-    lineas.flat().forEach(([lng, lat]) => {
+    vertices(f.geometry).forEach(([lng, lat]) => {
       const d = mapa.distance(latlng, [lat, lng]);
       if (d < dmin) { dmin = d; mejor = f; }
     });
   });
-  return dmin < 1500 ? mejor : null;
+  return dmin < 800 ? mejor : null;
 }
 
 // ---------- LA LÍNEA ----------
 let capaSeleccionada = null;
 function verTramo(f, capa) {
-  if (capaSeleccionada) capaSeleccionada.setStyle({ weight: 8 });
-  capaSeleccionada = capa; capa.setStyle({ weight: 13 });
-  const p = f.properties, x = partes(f), v = indice(f);
+  if (capaSeleccionada) capaSeleccionada.setStyle({ weight: 1, color: estiloTramo(capaSeleccionada.feature).color });
+  capaSeleccionada = capa; capa.setStyle({ weight: 4, color: "#1f1e1b" });
+  const p = f.properties, v = indice(f);
   $("#fichaTramo").className = "ficha";
   $("#fichaTramo").style.borderLeftColor = colorIndice(v);
   $("#fichaTramo").innerHTML = `
     <h4>${esc(p.id)} · ${esc(p.nombre)}</h4>
     <span class="nota" style="color:${colorIndice(v)}">${v}</span><span> /100</span>
     <table>
-      <tr><td>Susceptibilidad IGEAR (1–5)</td><td>${p.susceptibilidad}</td></tr>
-      <tr><td>Vegetación SIOSE</td><td>${esc(NOMBRE_VEG[p.vegetacion] || p.vegetacion)}</td></tr>
-      <tr><td>Incendios previos cerca</td><td>${p.incendios_previos}</td></tr>
+      <tr><td>Vegetación (SIOSE)</td><td>${esc(NOMBRE_VEG[p.vegetacion] || p.vegetacion)}</td></tr>
+      <tr><td>Franja a menos de 100 m de casas</td><td>${p.franja_ha.toFixed(2)} ha</td></tr>
+      <tr><td>Junto a (SIOSE)</td><td>${esc(NOMBRE_EDIF[p.edificado] || p.edificado)}</td></tr>
+      <tr><td>Susceptibilidad viento IGEAR (1–5)</td><td>${p.susceptibilidad}</td></tr>
       <tr><td>Avisos abiertos</td><td>${avisosAbiertosDe(p.id)}</td></tr>
-      <tr><td>Longitud</td><td>${(p.longitud_m / 1000).toFixed(2)} km</td></tr>
+      <tr><td>Distancia al centro</td><td>${(p.dist_casco_m / 1000).toFixed(1)} km</td></tr>
     </table>`;
   if (pestana !== "linea") cambiarPestana("linea");
 }
 
 function pintarCifrasLinea() {
-  const rojos = tramos.filter(f => indice(f) >= 65);
-  const km = tramos.reduce((s, f) => s + f.properties.longitud_m, 0) / 1000;
-  const kmRojo = rojos.reduce((s, f) => s + f.properties.longitud_m, 0) / 1000;
+  const ha = tramos.reduce((s, f) => s + f.properties.franja_ha, 0);
+  const haRojo = tramos.filter(f => indice(f) >= 65).reduce((s, f) => s + f.properties.franja_ha, 0);
   $("#cifrasLinea").innerHTML = `
-    <div><strong>${km.toFixed(1)}</strong><span>km de línea</span></div>
-    <div><strong style="color:var(--rojo)">${kmRojo.toFixed(1)}</strong><span>km en rojo</span></div>
+    <div><strong>${ha.toFixed(0)}</strong><span>ha de franja</span></div>
+    <div><strong style="color:var(--rojo)">${haRojo.toFixed(0)}</strong><span>ha en rojo</span></div>
     <div><strong>${tramos.length}</strong><span>tramos</span></div>`;
 }
 
 // ---------- LA MEMORIA ----------
-function pintarIncendios(anio) {
+let serie = "zuera";
+const fmt = (n, d = 0) => n == null ? "sin dato" : n.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+function pintarQuemado() {
   capaIncendios.clearLayers();
-  incendios.filter(f => f.properties.anio <= anio).forEach(f => {
-    const esteAnio = f.properties.anio === anio;
-    L.geoJSON(f, {
-      style: {
-        color: esteAnio ? "#e2571e" : "#5b2a14",
-        fillColor: esteAnio ? "#e2571e" : "#5b2a14",
-        weight: esteAnio ? 2 : 1,
-        fillOpacity: esteAnio ? 0.55 : 0.18
-      }
-    }).bindTooltip(`${f.properties.anio} · ${f.properties.hectareas} ha`).addTo(capaIncendios);
-  });
+  L.geoJSON({ type: "FeatureCollection", features: quemado }, {
+    style: { color: "#5b2a14", fillColor: "#8a3b17", weight: 1, fillOpacity: 0.45 }
+  }).bindTooltip(l => `Desarbolado por incendios (SIOSE 2014) · ${l.feature.properties.hectareas} ha`).addTo(capaIncendios);
+  // encuadramos el pueblo y las zonas quemadas a la vez
+  const caja = capaLinea.getBounds();
+  capaIncendios.eachLayer(g => caja.extend(g.getBounds()));
+  if (caja.isValid()) mapa.fitBounds(caja, { padding: [20, 20] });
+}
+
+function pintarIncendios(anio) {
   $("#txtAnio").textContent = anio;
-  const fila = stats?.datos.find(d => d.anio === anio);
-  $("#resumenAnio").innerHTML = fila
-    ? `En <b>${anio}</b>: <b>${fila.incendios}</b> incendios y <b>${fila.hectareas.toLocaleString("es-ES")}</b> ha quemadas en Aragón.`
-    : "";
+  if (!stats) return;
+  const fila = stats.iaest.datos.find(d => d.anio === anio);
+  if (!fila) { $("#resumenAnio").textContent = ""; return; }
+  const z = fila.zuera || {}, a = fila.aragon || {};
+  const prov = fila.provisional ? " <small>(provisional)</small>" : "";
+  if (a.ha == null) {
+    $("#resumenAnio").innerHTML = `${anio}: sin dato en el IAEST.`;
+  } else {
+    const pct = a.ha ? (100 * (z.ha || 0) / a.ha) : 0;
+    $("#resumenAnio").innerHTML = `<div class="${pct > 20 ? "destacado" : ""}">
+      <b>${anio}</b>${prov} · Zuera: <b>${fmt(z.siniestros)}</b> incendios, <b>${fmt(z.ha, 2)} ha</b>.<br>
+      Aragón: ${fmt(a.siniestros)} incendios, ${fmt(a.ha, 0)} ha.
+      ${pct >= 1 ? `<br>Zuera fue el <b>${fmt(pct, 0)} %</b> de lo quemado en Aragón.` : ""}</div>`;
+  }
   pintarGrafica(anio);
 }
 
 // gráfica de barras hecha a mano, sin librerías
 function pintarGrafica(anioSel) {
-  if (!stats) return;
-  const d = stats.datos, W = 340, H = 150, pb = 18, max = Math.max(...d.map(x => x.hectareas));
-  const bw = W / d.length;
+  const d = stats.iaest.datos, W = 340, H = 160, pb = 18;
+  const val = x => (x[serie] && x[serie].ha) || 0;
+  const max = Math.max(...d.map(val)) || 1, bw = W / d.length;
   let barras = "";
   d.forEach((x, i) => {
-    const h = (x.hectareas / max) * (H - pb - 8);
+    const h = (val(x) / max) * (H - pb - 10);
     const sel = x.anio === anioSel;
-    barras += `<rect x="${i * bw + 1}" y="${H - pb - h}" width="${bw - 2}" height="${h}" fill="${sel ? "#e2571e" : "#b8ad98"}"><title>${x.anio}: ${x.hectareas} ha</title></rect>`;
-    if (x.anio % 5 === 0 || x.anio === d[0].anio) barras += `<text x="${i * bw + bw / 2}" y="${H - 4}" font-size="10" text-anchor="middle" fill="#6d6a62">${x.anio}</text>`;
+    barras += `<rect x="${i * bw + 1}" y="${H - pb - h}" width="${bw - 2}" height="${Math.max(h, 0.5)}" fill="${sel ? "#e2571e" : "#b8ad98"}"><title>${x.anio}: ${fmt(val(x), 2)} ha</title></rect>`;
+    if (x.anio % 5 === 0) barras += `<text x="${i * bw + bw / 2}" y="${H - 4}" font-size="10" text-anchor="middle" fill="#6d6a62">${x.anio}</text>`;
   });
-  $("#grafica").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#1f1e1b"/>${barras}</svg>`;
-  $("#fuenteStats").textContent = "Hectáreas quemadas por año · " + stats.fuente + (stats.ejemplo ? " (EJEMPLO)" : "");
+  $("#grafica").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><text x="0" y="10" font-size="10" fill="#6d6a62">ha quemadas · ${serie === "zuera" ? "Zuera" : "Aragón"} (máx ${fmt(max, 0)})</text><line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#1f1e1b"/>${barras}</svg>`;
+  $("#fuenteStats").textContent = "Fuente: " + stats.iaest.fuente + ". 2012 sin dato; 2024-2025 provisionales.";
 }
+
+function pintarProvincias() {
+  if (!stats?.ign) return;
+  const pv = stats.ign.provincias, max = Math.max(...Object.values(pv).map(p => p.total));
+  $("#provincias").innerHTML = Object.entries(pv).sort((a, b) => b[1].total - a[1].total).map(([n, p]) =>
+    `<div><span>${esc(n)}</span><i style="width:${(140 * p.total / max).toFixed(0)}px"></i><b>${fmt(p.total, 0)}</b> ha</div>`).join("");
+  $("#fuenteIGN").textContent = "Fuente: " + stats.ign.fuente;
+}
+
+document.querySelectorAll("[data-serie]").forEach(b => b.addEventListener("click", () => {
+  serie = b.dataset.serie;
+  document.querySelectorAll("[data-serie]").forEach(x => x.classList.toggle("activo", x === b));
+  pintarGrafica(+$("#sliderAnio").value);
+}));
 
 let reloj = null;
 $("#sliderAnio").addEventListener("input", e => pintarIncendios(+e.target.value));
@@ -187,7 +224,7 @@ function pintarAvisos(idNuevo) {
 }
 
 function refrescarTodo(idNuevo) {
-  capaLinea.setStyle(f => ({ color: colorIndice(indice(f)) }));
+  capaLinea.setStyle(estiloTramo);
   pintarCifrasLinea();
   pintarAvisos(idNuevo);
   pintarAyto();
@@ -279,7 +316,7 @@ function pintarAyto() {
   $("#ranking").innerHTML = orden.slice(0, 5).map(f => {
     const v = indice(f), p = f.properties;
     return `<li data-id="${esc(p.id)}"><span class="pill" style="background:${colorIndice(v)}">${v}</span>
-      <b>${esc(p.id)}</b> ${esc(p.nombre)}<br><small>${(p.longitud_m / 1000).toFixed(2)} km · ${avisosAbiertosDe(p.id)} avisos</small></li>`;
+      <b>${esc(p.id)}</b> ${esc(p.nombre)}<br><small>${p.franja_ha.toFixed(1)} ha a desbrozar · ${avisosAbiertosDe(p.id)} avisos</small></li>`;
   }).join("");
 
   $("#listaAvisos").innerHTML = abiertos.length ? abiertos.slice(0, 30).map(a => `
@@ -350,7 +387,7 @@ function cambiarPestana(t) {
   pestana = t;
   document.querySelectorAll("#pestanas button").forEach(b => b.classList.toggle("activa", b.dataset.tab === t));
   document.querySelectorAll(".panel section").forEach(s => s.classList.toggle("activo", s.dataset.panel === t));
-  if (t === "memoria") { pintarIncendios(+$("#sliderAnio").value); }
+  if (t === "memoria") { pintarQuemado(); pintarIncendios(+$("#sliderAnio").value); pintarProvincias(); }
   else if (!reloj) capaIncendios.clearLayers();
   if (t !== "guardia" && marcaSitio) { mapa.removeLayer(marcaSitio); marcaSitio = null; sitioElegido = null; }
   setTimeout(() => mapa.invalidateSize(), 50);
@@ -375,12 +412,12 @@ async function cargar(url) {
 }
 (async function () {
   try {
-    const [l, inc, st] = await Promise.all([
+    const [l, q, st] = await Promise.all([
       cargar("datos/linea.geojson"),
-      cargar("datos/incendios.geojson").catch(() => ({ features: [] })),
+      cargar("datos/quemado.geojson").catch(() => ({ features: [] })),
       cargar("datos/estadisticas.json").catch(() => null)
     ]);
-    tramos = l.features; incendios = inc.features; stats = st;
+    tramos = l.features; quemado = q.features; stats = st;
     capaLinea.addData(l);
     if (tramos.length) mapa.fitBounds(capaLinea.getBounds(), { padding: [30, 30] });
   } catch (err) {

@@ -11,7 +11,7 @@ window.ZGZ_CONFIG = {
   zoom: 13,
 
   // poned false cuando cambiéis los ficheros de /datos por los reales
-  datosEjemplo: true,
+  datosEjemplo: false,
 
   // capas WMS del Geoserver de IGEAR (icearagon).
   // Los nombres de capa se miran en:

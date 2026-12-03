@@ -170,3 +170,12 @@ form input[type=text],form input:not([type]),#desc{
   #mapa{flex:none;height:42vh}
   .panel{width:100%;border-left:0;border-top:3px solid var(--tinta)}
 }
+
+.selector{display:flex;gap:6px;margin-bottom:10px}
+.selector .btn{padding:4px 10px;font-size:13px}
+.selector .btn.activo{background:var(--tinta);color:#fff}
+.provincias div{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.provincias span{width:70px}
+.provincias b{font-family:"Courier New",monospace;width:70px;text-align:right}
+.provincias i{display:block;height:12px;background:var(--fuego)}
+.destacado{background:#fff;border-left:5px solid var(--fuego);padding:8px 10px}

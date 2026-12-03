@@ -1,111 +1,524 @@
 {
- "fuente": "IAEST tabla 141201A03",
- "ejemplo": true,
- "datos": [
-  {
-   "anio": 2001,
-   "incendios": 368,
-   "hectareas": 1418
-  },
-  {
-   "anio": 2002,
-   "incendios": 327,
-   "hectareas": 1750
-  },
-  {
-   "anio": 2003,
-   "incendios": 256,
-   "hectareas": 2786
-  },
-  {
-   "anio": 2004,
-   "incendios": 384,
-   "hectareas": 1954
-  },
-  {
-   "anio": 2005,
-   "incendios": 464,
-   "hectareas": 6024
-  },
-  {
-   "anio": 2006,
-   "incendios": 314,
-   "hectareas": 2911
-  },
-  {
-   "anio": 2007,
-   "incendios": 483,
-   "hectareas": 6260
-  },
-  {
-   "anio": 2008,
-   "incendios": 451,
-   "hectareas": 6944
-  },
-  {
-   "anio": 2009,
-   "incendios": 281,
-   "hectareas": 1580
-  },
-  {
-   "anio": 2010,
-   "incendios": 475,
-   "hectareas": 3900
-  },
-  {
-   "anio": 2011,
-   "incendios": 557,
-   "hectareas": 1015
-  },
-  {
-   "anio": 2012,
-   "incendios": 540,
-   "hectareas": 1419
-  },
-  {
-   "anio": 2013,
-   "incendios": 436,
-   "hectareas": 904
-  },
-  {
-   "anio": 2014,
-   "incendios": 564,
-   "hectareas": 4216
-  },
-  {
-   "anio": 2015,
-   "incendios": 427,
-   "hectareas": 2291
-  },
-  {
-   "anio": 2016,
-   "incendios": 309,
-   "hectareas": 6817
-  },
-  {
-   "anio": 2017,
-   "incendios": 497,
-   "hectareas": 2077
-  },
-  {
-   "anio": 2018,
-   "incendios": 302,
-   "hectareas": 5168
-  },
-  {
-   "anio": 2019,
-   "incendios": 604,
-   "hectareas": 1461
-  },
-  {
-   "anio": 2020,
-   "incendios": 355,
-   "hectareas": 2963
-  },
-  {
-   "anio": 2021,
-   "incendios": 603,
-   "hectareas": 7326
+ "municipio": "Zuera",
+ "iaest": {
+  "fuente": "IAEST · tabla 141201A03",
+  "datos": [
+   {
+    "anio": 1995,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 377.0,
+     "ha": 3850.3,
+     "ha_arbolada": 3343.9,
+     "ha_no_arbolada": 506.4
+    },
+    "zuera": {
+     "siniestros": 5.0,
+     "ha": 3100.1,
+     "ha_arbolada": 3100.1,
+     "ha_no_arbolada": 0.0
+    }
+   },
+   {
+    "anio": 1996,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 262.0,
+     "ha": 255.5,
+     "ha_arbolada": 99.7,
+     "ha_no_arbolada": 155.8
+    },
+    "zuera": {
+     "siniestros": 4.0,
+     "ha": 3.0,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 3.0
+    }
+   },
+   {
+    "anio": 1997,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 241.0,
+     "ha": 474.9,
+     "ha_arbolada": 75.8,
+     "ha_no_arbolada": 399.1
+    },
+    "zuera": {
+     "siniestros": 1.0,
+     "ha": 0.1,
+     "ha_arbolada": 0.1,
+     "ha_no_arbolada": 0.0
+    }
+   },
+   {
+    "anio": 1998,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 329.0,
+     "ha": 676.02,
+     "ha_arbolada": 174.31,
+     "ha_no_arbolada": 501.71
+    },
+    "zuera": {
+     "siniestros": 1.0,
+     "ha": 0.01,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.01
+    }
+   },
+   {
+    "anio": 1999,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 366.0,
+     "ha": 595.47,
+     "ha_arbolada": 231.9,
+     "ha_no_arbolada": 363.57
+    },
+    "zuera": {
+     "siniestros": 2.0,
+     "ha": 0.05,
+     "ha_arbolada": 0.04,
+     "ha_no_arbolada": 0.01
+    }
+   },
+   {
+    "anio": 2000,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 417.0,
+     "ha": 2570.02,
+     "ha_arbolada": 1688.54,
+     "ha_no_arbolada": 881.48
+    },
+    "zuera": {
+     "siniestros": 5.0,
+     "ha": 5.92,
+     "ha_arbolada": 2.01,
+     "ha_no_arbolada": 3.91
+    }
+   },
+   {
+    "anio": 2001,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 406.0,
+     "ha": 4570.32,
+     "ha_arbolada": 2019.23,
+     "ha_no_arbolada": 2551.09
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 44.42,
+     "ha_arbolada": 36.8,
+     "ha_no_arbolada": 7.62
+    }
+   },
+   {
+    "anio": 2002,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 424.0,
+     "ha": 1507.74,
+     "ha_arbolada": 518.25,
+     "ha_no_arbolada": 989.49
+    },
+    "zuera": {
+     "siniestros": 7.0,
+     "ha": 9.04,
+     "ha_arbolada": 0.74,
+     "ha_no_arbolada": 8.3
+    }
+   },
+   {
+    "anio": 2003,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 335.0,
+     "ha": 1486.09,
+     "ha_arbolada": 621.26,
+     "ha_no_arbolada": 864.83
+    },
+    "zuera": {
+     "siniestros": 8.0,
+     "ha": 3.05,
+     "ha_arbolada": 0.4,
+     "ha_no_arbolada": 2.65
+    }
+   },
+   {
+    "anio": 2004,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 421.0,
+     "ha": 1234.9,
+     "ha_arbolada": 598.1,
+     "ha_no_arbolada": 636.8
+    },
+    "zuera": {
+     "siniestros": 10.0,
+     "ha": 3.65,
+     "ha_arbolada": 0.48,
+     "ha_no_arbolada": 3.17
+    }
+   },
+   {
+    "anio": 2005,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 711.0,
+     "ha": 2116.39,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.0
+    },
+    "zuera": {
+     "siniestros": 5.0,
+     "ha": 11.78,
+     "ha_arbolada": null,
+     "ha_no_arbolada": null
+    }
+   },
+   {
+    "anio": 2006,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 413.0,
+     "ha": 2156.71,
+     "ha_arbolada": 1558.19,
+     "ha_no_arbolada": 598.52
+    },
+    "zuera": {
+     "siniestros": 4.0,
+     "ha": 46.42,
+     "ha_arbolada": 45.21,
+     "ha_no_arbolada": 1.21
+    }
+   },
+   {
+    "anio": 2007,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 415.0,
+     "ha": 1860.38,
+     "ha_arbolada": 740.66,
+     "ha_no_arbolada": 1119.72
+    },
+    "zuera": {
+     "siniestros": 8.0,
+     "ha": 8.0,
+     "ha_arbolada": 4.61,
+     "ha_no_arbolada": 3.39
+    }
+   },
+   {
+    "anio": 2008,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 351.0,
+     "ha": 2484.65,
+     "ha_arbolada": 1982.15,
+     "ha_no_arbolada": 502.5
+    },
+    "zuera": {
+     "siniestros": 7.0,
+     "ha": 2144.72,
+     "ha_arbolada": 1921.63,
+     "ha_no_arbolada": 223.09
+    }
+   },
+   {
+    "anio": 2009,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 443.0,
+     "ha": 19615.22,
+     "ha_arbolada": 12773.8,
+     "ha_no_arbolada": 6841.42
+    },
+    "zuera": {
+     "siniestros": 6.0,
+     "ha": 2.52,
+     "ha_arbolada": 0.18,
+     "ha_no_arbolada": 2.34
+    }
+   },
+   {
+    "anio": 2010,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 343.0,
+     "ha": 1144.04,
+     "ha_arbolada": 573.74,
+     "ha_no_arbolada": 570.3
+    },
+    "zuera": {
+     "siniestros": 4.0,
+     "ha": 0.82,
+     "ha_arbolada": 0.6,
+     "ha_no_arbolada": 0.22
+    }
+   },
+   {
+    "anio": 2011,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 442.0,
+     "ha": 900.92,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.0
+    },
+    "zuera": {
+     "siniestros": 4.0,
+     "ha": 2.56,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.0
+    }
+   },
+   {
+    "anio": 2012,
+    "provisional": false,
+    "aragon": {
+     "siniestros": null,
+     "ha": null,
+     "ha_arbolada": null,
+     "ha_no_arbolada": null
+    },
+    "zuera": {
+     "siniestros": null,
+     "ha": null,
+     "ha_arbolada": null,
+     "ha_no_arbolada": null
+    }
+   },
+   {
+    "anio": 2013,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 217.0,
+     "ha": 347.72,
+     "ha_arbolada": 37.81,
+     "ha_no_arbolada": 309.91
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 0.9,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.9
+    }
+   },
+   {
+    "anio": 2014,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 373.0,
+     "ha": 438.9,
+     "ha_arbolada": 103.72,
+     "ha_no_arbolada": 335.18
+    },
+    "zuera": {
+     "siniestros": 7.0,
+     "ha": 10.36,
+     "ha_arbolada": 8.11,
+     "ha_no_arbolada": 2.25
+    }
+   },
+   {
+    "anio": 2015,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 341.0,
+     "ha": 7855.87,
+     "ha_arbolada": 4238.62,
+     "ha_no_arbolada": 3617.25
+    },
+    "zuera": {
+     "siniestros": 5.0,
+     "ha": 11.85,
+     "ha_arbolada": 11.2,
+     "ha_no_arbolada": 0.65
+    }
+   },
+   {
+    "anio": 2016,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 306.0,
+     "ha": 908.36,
+     "ha_arbolada": 455.42,
+     "ha_no_arbolada": 452.94
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 1.86,
+     "ha_arbolada": 0.3,
+     "ha_no_arbolada": 1.56
+    }
+   },
+   {
+    "anio": 2017,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 459.0,
+     "ha": 805.19,
+     "ha_arbolada": 286.9,
+     "ha_no_arbolada": 518.29
+    },
+    "zuera": {
+     "siniestros": 11.0,
+     "ha": 5.73,
+     "ha_arbolada": 0.77,
+     "ha_no_arbolada": 4.96
+    }
+   },
+   {
+    "anio": 2018,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 228.0,
+     "ha": 212.62,
+     "ha_arbolada": 35.0,
+     "ha_no_arbolada": 177.62
+    },
+    "zuera": {
+     "siniestros": 7.0,
+     "ha": 2.16,
+     "ha_arbolada": 1.29,
+     "ha_no_arbolada": 0.87
+    }
+   },
+   {
+    "anio": 2019,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 377.0,
+     "ha": 1360.54,
+     "ha_arbolada": 572.81,
+     "ha_no_arbolada": 787.73
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 0.32,
+     "ha_arbolada": 0.25,
+     "ha_no_arbolada": 0.07
+    }
+   },
+   {
+    "anio": 2020,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 276.0,
+     "ha": 336.18,
+     "ha_arbolada": 111.91,
+     "ha_no_arbolada": 224.27
+    },
+    "zuera": {
+     "siniestros": 2.0,
+     "ha": 2.45,
+     "ha_arbolada": 0.46,
+     "ha_no_arbolada": 1.99
+    }
+   },
+   {
+    "anio": 2021,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 393.0,
+     "ha": 582.16,
+     "ha_arbolada": 250.15,
+     "ha_no_arbolada": 332.01
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 4.51,
+     "ha_arbolada": 1.16,
+     "ha_no_arbolada": 3.35
+    }
+   },
+   {
+    "anio": 2022,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 484.0,
+     "ha": 21532.39,
+     "ha_arbolada": 9157.73,
+     "ha_no_arbolada": 12374.66
+    },
+    "zuera": {
+     "siniestros": 3.0,
+     "ha": 0.66,
+     "ha_arbolada": 0.66,
+     "ha_no_arbolada": 0.0
+    }
+   },
+   {
+    "anio": 2023,
+    "provisional": false,
+    "aragon": {
+     "siniestros": 352.0,
+     "ha": 1549.13,
+     "ha_arbolada": 1160.24,
+     "ha_no_arbolada": 388.89
+    },
+    "zuera": {
+     "siniestros": 2.0,
+     "ha": 0.02,
+     "ha_arbolada": 0.0,
+     "ha_no_arbolada": 0.02
+    }
+   },
+   {
+    "anio": 2024,
+    "provisional": true,
+    "aragon": {
+     "siniestros": 276.0,
+     "ha": 1441.76,
+     "ha_arbolada": 969.62,
+     "ha_no_arbolada": 472.14
+    },
+    "zuera": {
+     "siniestros": 9.0,
+     "ha": 1.65,
+     "ha_arbolada": 0.58,
+     "ha_no_arbolada": 1.06
+    }
+   },
+   {
+    "anio": 2025,
+    "provisional": true,
+    "aragon": {
+     "siniestros": 269.0,
+     "ha": 353.26,
+     "ha_arbolada": 127.56,
+     "ha_no_arbolada": 225.7
+    },
+    "zuera": {
+     "siniestros": 5.0,
+     "ha": 0.75,
+     "ha_arbolada": 0.02,
+     "ha_no_arbolada": 0.73
+    }
+   }
+  ]
+ },
+ "ign": {
+  "fuente": "IGN/CNIG · ANE mapa 18672 · 2001-2021 (ha)",
+  "provincias": {
+   "Huesca": {
+    "arbolada": 5325.0,
+    "desarbolada": 7777.3,
+    "total": 13102.3
+   },
+   "Teruel": {
+    "arbolada": 9719.0,
+    "desarbolada": 3975.0,
+    "total": 13694.0
+   },
+   "Zaragoza": {
+    "arbolada": 15832.0,
+    "desarbolada": 17629.7,
+    "total": 33461.7
+   }
   }
- ]
+ }
 }
