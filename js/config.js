@@ -2,8 +2,8 @@
 // Rellenad las dos claves de Supabase (Project Settings > API).
 // La "anon key" es pública por diseño, se puede subir a GitHub sin problema.
 window.ZGZ_CONFIG = {
-  supabaseUrl: "",   // ej: "https://xxxxxxxx.supabase.co"
-  supabaseKey: "",   // anon public key
+  supabaseUrl: "https://cqvbxnjgmplmvqgkqqrj.supabase.co",
+  supabaseKey: "sb_publishable_Lm2s9PZ-_uae6FPaTJvVRQ_sH12DL3f",
 
   // municipio de la demo
   municipio: "Zuera",
