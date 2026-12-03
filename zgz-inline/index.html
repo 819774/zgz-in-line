@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZGZ InLine · la primera línea</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca">
+    <span class="logo">ZGZ<b>InLine</b></span>
+    <span class="lema">dónde se toca el monte con el pueblo</span>
+  </div>
+  <nav class="pestanas" id="pestanas">
+    <button data-tab="linea" class="activa">La Línea</button>
+    <button data-tab="memoria">La Memoria</button>
+    <button data-tab="datos">Datos</button>
+    <button data-tab="guardia">La Guardia</button>
+    <button data-tab="ayto">Ayuntamiento</button>
+  </nav>
+  <button class="btn-qr" id="btnQR" title="Proyectar QR para la demo">QR</button>
+</header>
+
+<div class="aviso-ejemplo" id="avisoEjemplo" hidden>
+  Datos de ejemplo cargados. Cambiad los ficheros de /datos y poned <code>datosEjemplo: false</code> en config.js.
+</div>
+
+<main class="cuerpo">
+  <div class="zona-mapa">
+    <div id="mapa"></div>
+    <div class="zoom-rapido">
+      <button class="btn" id="btnZuera">Zuera</button>
+      <button class="btn" id="btnAragon">Aragón</button>
+    </div>
+  </div>
+
+  <aside class="panel">
+
+    <!-- LA LÍNEA -->
+    <section data-panel="linea" class="activo">
+      <h2>La Línea</h2>
+      <p class="intro">Cada mancha es vegetación a menos de 100 m de casas en Zuera: la franja que habría que tener limpia. El color sale del <strong>índice InLine</strong> (0–100).</p>
+      <div class="leyenda">
+        <span><i style="background:var(--verde)"></i>bajo &lt;52</span>
+        <span><i style="background:var(--amarillo)"></i>medio 52–64</span>
+        <span><i style="background:var(--rojo)"></i>alto ≥65</span>
+      </div>
+      <div class="cifras" id="cifrasLinea"></div>
+      <div id="fichaTramo" class="ficha vacia">Toca un tramo en el mapa para ver de dónde sale su nota.</div>
+      <details class="formula">
+        <summary>¿Cómo se calcula?</summary>
+        <p>índice = 40% tipo de vegetación + 20% hectáreas de franja + 15% tipo de edificación (todo SIOSE 2014) + 15% susceptibilidad por viento (IGEAR) + 10% avisos abiertos de vecinos.</p>
+        <p>La franja se calcula pasando SIOSE a una rejilla de 20 m: vegetación (pinar, matorral, pasto, ribera…) a menos de 100 m de casco, urbanización, industria o huerta.</p>
+      </details>
+    </section>
+
+    <!-- LA MEMORIA -->
+    <section data-panel="memoria">
+      <h2>La Memoria</h2>
+      <p class="intro">Lo que ya ha ardido. Mueve el año o dale al play.</p>
+      <div id="claves" class="claves"></div>
+      <label class="check"><input type="checkbox" id="chkPerimetros"> Ver en el mapa los perímetros oficiales de incendios forestales (IGEAR, en directo)</label>
+      <div class="selector">
+        <button class="btn activo" data-serie="zuera">Zuera</button>
+        <button class="btn" data-serie="aragon">Aragón</button>
+      </div>
+      <div class="control-anio">
+        <button id="btnPlay" class="btn">▶</button>
+        <input type="range" id="sliderAnio" min="1995" max="2025" value="2008">
+        <span id="txtAnio" class="anio">2008</span>
+      </div>
+      <p id="resumenAnio" class="resumen"></p>
+      <div id="grafica" class="grafica"></div>
+      <p class="fuente" id="fuenteStats"></p>
+      <h3>2001–2021 por provincias</h3>
+      <div id="provincias" class="provincias"></div>
+      <p class="fuente" id="fuenteIGN"></p>
+</section>
+
+    <!-- DATOS -->
+    <section data-panel="datos">
+      <h2>Los datos queman</h2>
+      <p class="intro">Todo calculado en directo a partir del IAEST (1995–2025) y el IGN (2001–2021).</p>
+      <div id="clavesDatos" class="claves"></div>
+      <h3>Hectáreas quemadas en Aragón por año</h3>
+      <div id="gAragon" class="grafica"></div>
+      <h3>Peso de Zuera en lo quemado en Aragón</h3>
+      <div id="gPeso" class="grafica"></div>
+      <h3>Número de incendios en Aragón por año</h3>
+      <div id="gSiniestros" class="grafica"></div>
+      <h3>Arbolado frente a no arbolado (IGN 2001–2021)</h3>
+      <div id="gProv" class="grafica"></div>
+      <p class="fuente">Fuentes: IAEST tabla 141201A03 (2012 sin dato; 2024–2025 provisionales) · IGN/CNIG ANE mapa 18672.</p>
+    </section>
+
+    <!-- LA GUARDIA -->
+    <section data-panel="guardia">
+      <h2>La Guardia</h2>
+      <p class="intro">¿Ves algo que pueda arder cerca de casas? Avisa. Llega al ayuntamiento al momento.</p>
+      <form id="formAviso">
+        <label>Qué pasa</label>
+        <div class="tipos">
+          <label><input type="radio" name="tipo" value="maleza" checked> Maleza / sin desbrozar</label>
+          <label><input type="radio" name="tipo" value="vertedero"> Vertedero / restos</label>
+          <label><input type="radio" name="tipo" value="acceso"> Camino o acceso cortado</label>
+          <label><input type="radio" name="tipo" value="otro"> Otro</label>
+        </div>
+        <label for="desc">Cuéntalo en una línea</label>
+        <input id="desc" maxlength="140" placeholder="Ej: parcela llena de rastrojo detrás de la calle del pinar">
+        <label for="foto">Foto (opcional)</label>
+        <input id="foto" type="file" accept="image/*" capture="environment">
+        <label>Dónde</label>
+        <div class="donde">
+          <button type="button" id="btnGPS" class="btn">Usar mi ubicación</button>
+          <span id="txtDonde">o toca el mapa</span>
+        </div>
+        <button type="submit" class="btn btn-enviar" id="btnEnviar">Enviar aviso</button>
+        <p id="estadoEnvio" class="estado"></p>
+      </form>
+    </section>
+
+    <!-- AYUNTAMIENTO -->
+    <section data-panel="ayto">
+      <h2>Panel del ayuntamiento</h2>
+      <div class="cifras" id="cifrasAyto"></div>
+      <h3>Desbrozar primero</h3>
+      <ol id="ranking" class="ranking"></ol>
+      <h3>Avisos abiertos</h3>
+      <ul id="listaAvisos" class="avisos"></ul>
+    </section>
+
+  </aside>
+</main>
+
+<div class="capa-qr" id="capaQR" hidden>
+  <div class="caja-qr">
+    <p>Escanea y manda un aviso</p>
+    <div id="qr"></div>
+    <small id="urlQR"></small>
+    <button class="btn" id="cerrarQR">Cerrar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
