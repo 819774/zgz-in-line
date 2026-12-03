@@ -1,0 +1,111 @@
+{
+ "fuente": "IAEST tabla 141201A03",
+ "ejemplo": true,
+ "datos": [
+  {
+   "anio": 2001,
+   "incendios": 368,
+   "hectareas": 1418
+  },
+  {
+   "anio": 2002,
+   "incendios": 327,
+   "hectareas": 1750
+  },
+  {
+   "anio": 2003,
+   "incendios": 256,
+   "hectareas": 2786
+  },
+  {
+   "anio": 2004,
+   "incendios": 384,
+   "hectareas": 1954
+  },
+  {
+   "anio": 2005,
+   "incendios": 464,
+   "hectareas": 6024
+  },
+  {
+   "anio": 2006,
+   "incendios": 314,
+   "hectareas": 2911
+  },
+  {
+   "anio": 2007,
+   "incendios": 483,
+   "hectareas": 6260
+  },
+  {
+   "anio": 2008,
+   "incendios": 451,
+   "hectareas": 6944
+  },
+  {
+   "anio": 2009,
+   "incendios": 281,
+   "hectareas": 1580
+  },
+  {
+   "anio": 2010,
+   "incendios": 475,
+   "hectareas": 3900
+  },
+  {
+   "anio": 2011,
+   "incendios": 557,
+   "hectareas": 1015
+  },
+  {
+   "anio": 2012,
+   "incendios": 540,
+   "hectareas": 1419
+  },
+  {
+   "anio": 2013,
+   "incendios": 436,
+   "hectareas": 904
+  },
+  {
+   "anio": 2014,
+   "incendios": 564,
+   "hectareas": 4216
+  },
+  {
+   "anio": 2015,
+   "incendios": 427,
+   "hectareas": 2291
+  },
+  {
+   "anio": 2016,
+   "incendios": 309,
+   "hectareas": 6817
+  },
+  {
+   "anio": 2017,
+   "incendios": 497,
+   "hectareas": 2077
+  },
+  {
+   "anio": 2018,
+   "incendios": 302,
+   "hectareas": 5168
+  },
+  {
+   "anio": 2019,
+   "incendios": 604,
+   "hectareas": 1461
+  },
+  {
+   "anio": 2020,
+   "incendios": 355,
+   "hectareas": 2963
+  },
+  {
+   "anio": 2021,
+   "incendios": 603,
+   "hectareas": 7326
+  }
+ ]
+}
